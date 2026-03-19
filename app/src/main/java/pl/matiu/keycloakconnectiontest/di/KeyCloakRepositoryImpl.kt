@@ -23,4 +23,8 @@ class KeyCloakRepositoryImpl @Inject constructor(private val keyCloakApi: KeyClo
             return null
         }
     }
+
+    override suspend fun getAccount() {
+        keyCloakApi.getAccount()
+    }
 }

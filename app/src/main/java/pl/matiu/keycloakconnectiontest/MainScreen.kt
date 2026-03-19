@@ -48,6 +48,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
             is AuthState.Success -> {
                 Text("Witaj ${state.keyCloakToken.data?.name}!")
                 loginButtonVisibility = false
+                viewModel.getAccount()
             }
             is AuthState.Error -> Text("Błąd: ${state.message}", color = Color.Red)
         }
@@ -56,23 +57,40 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
         Box(modifier = Modifier.fillMaxSize()) {
             Row(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter)) {
-                if(loginButtonVisibility) {
-                    Button(
-                        modifier = Modifier.fillMaxWidth().padding(start = 5.dp, end = 5.dp),
-                        onClick = {
-                            viewModel.startLogin(context as Activity)
-                        }) {
-                        Text("Zaloguj")
+                Column {
+                    Row {
+                        if(loginButtonVisibility) {
+                            Button(
+                                modifier = Modifier.fillMaxWidth().padding(start = 5.dp, end = 5.dp),
+                                onClick = {
+                                    viewModel.authorizationRequest(context as Activity, prompt = "login")
+                                }) {
+                                Text("Zaloguj")
+                            }
+                        } else {
+                            Button(
+                                modifier = Modifier.fillMaxWidth().padding(start = 5.dp, end = 5.dp),
+                                onClick = {
+                                    viewModel.revokeToken()
+                                }) {
+                                Text("Wyloguj")
+                            }
+                        }
                     }
-                } else {
-                    Button(
-                        modifier = Modifier.fillMaxWidth().padding(start = 5.dp, end = 5.dp),
-                        onClick = {
-                            viewModel.revokeToken()
-                        }) {
-                        Text("Wyloguj")
+
+                    if(loginButtonVisibility) {
+                        Row {
+                            Button(
+                                modifier = Modifier.fillMaxWidth().padding(start = 5.dp, end = 5.dp),
+                                onClick = {
+                                    viewModel.authorizationRequest(context as Activity, prompt = "create")
+                                }) {
+                                Text("Zarejestruj")
+                            }
+                        }
                     }
                 }
+
             }
         }
 

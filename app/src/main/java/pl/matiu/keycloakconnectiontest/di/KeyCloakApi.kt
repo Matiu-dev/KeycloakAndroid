@@ -4,7 +4,9 @@ import pl.matiu.keycloakconnectiontest.data.TokenResponse
 import retrofit2.Response
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface KeyCloakApi {
     @FormUrlEncoded
@@ -24,4 +26,10 @@ interface KeyCloakApi {
         @Field("redirect_uri") redirectUI: String = "pl.matiu.keycloakconnectiontest://callback",
         @Field("code_verifier") codeVerifier: String
     ): Response<TokenResponse>
+
+    @GET("/realms/myrealm/protocol/account")
+    suspend fun getAccount(
+        @Query("referrer") grantType: String = "myclient",
+        @Query("referrerUri") referrerUri: String = "pl.matiu.keycloakconnectiontest://callback",
+    ): Response<Unit>
 }
