@@ -2,12 +2,10 @@ package pl.matiu.keycloakconnectiontest
 
 
 import android.app.Activity
-import android.content.ContentValues.TAG
 import android.content.Intent
 import android.net.Uri
 import android.util.Base64
 import android.util.Log
-import androidx.annotation.Nullable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,18 +14,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationRequest
 import net.openid.appauth.AuthorizationService
 import net.openid.appauth.AuthorizationServiceConfiguration
-import net.openid.appauth.AuthorizationServiceConfiguration.RetrieveConfigurationCallback
-import net.openid.appauth.RegistrationRequest
-import net.openid.appauth.RegistrationResponse
 import net.openid.appauth.ResponseTypeValues
 import pl.matiu.keycloakconnectiontest.di.KeyCloakRepository
 import pl.matiu.keycloakconnectiontest.service.KeyCloakToken
 import pl.matiu.keycloakconnectiontest.service.getTokenDataFromJwt
-import java.util.Arrays
 import javax.inject.Inject
 
 
@@ -121,8 +114,14 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 keyCloakToken.refreshToken.let {
-                    keyCloakRepository.revokeToken(refreshToken = it)
-                    _authState.value = AuthState.Idle
+                    val response = keyCloakRepository.revokeToken(refreshToken = it)
+
+                    if(response.isSuccessful) {
+                        _authState.value = AuthState.LogoutSuccess
+                    } else {
+                        _authState.value = AuthState.LogoutError
+                    }
+
                 }
             }
         }
@@ -153,5 +152,7 @@ sealed class AuthState {
     object Idle : AuthState()
     object Loading : AuthState()
     data class Success(val keyCloakToken: KeyCloakToken) : AuthState()
+    object LogoutSuccess : AuthState()
+    object LogoutError : AuthState()
     data class Error(val message: String) : AuthState()
 }

@@ -1,12 +1,15 @@
 package pl.matiu.keycloakconnectiontest.di
 
 import pl.matiu.keycloakconnectiontest.data.TokenResponse
+import retrofit2.Response
 import javax.inject.Inject
 
 class KeyCloakRepositoryImpl @Inject constructor(private val keyCloakApi: KeyCloakApi) : KeyCloakRepository {
 
-    override suspend fun revokeToken(refreshToken: String) {
-        keyCloakApi.revokeToken(refreshToken = refreshToken)
+    override suspend fun revokeToken(refreshToken: String): Response<Unit> {
+        val response = keyCloakApi.revokeToken(refreshToken = refreshToken)
+
+        return response
     }
 
     override suspend fun exchangeCodeForToken(code: String, codeVerifier: String): TokenResponse? {
